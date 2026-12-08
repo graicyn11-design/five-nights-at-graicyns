@@ -1255,7 +1255,7 @@ function rFollow(a,speed,dt){
  const [tx_,tz]=a.path[a.pi];if(!walkA(gi(tx_),gj(tz),a.pf)){a.path=null;a.mv=0;return true}
  const dx=tx_-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);
  if(d<.06){a.pi++;if(a.pi>=a.path.length){a.mv=0;return true}return false}
- const inV=inVentXY(a.x,a.z),sp=speed*(inV?.25:1),s=Math.min(d,sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;a.face=Math.atan2(dx,dz);a.mv=sp;
+ const inV=inVentXY(a.x,a.z),sp=inV?Math.max(1.3,speed*.5):speed,s=Math.min(d,sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;a.face=Math.atan2(dx,dz);a.mv=sp;
  a.stepT-=dt;if(a.stepT<=0){const fast=speed>3;a.stepT=fast?.28:.56;if(!inV)rSnd('step'+(1+(Math.random()*3|0)),a.x,a.z,fast?1:.85,{rate:rnd(.64,.8),max:fast?24:17})}
  return false}
 function rCatchAny(a,r=.85){if(!G.inside)return null;for(const pl of rPls())if(Math.hypot(pl.x-a.x,pl.z-a.z)<r&&rLosA(a.x,a.z,pl.x,pl.z))return pl;return null}
@@ -1937,7 +1937,7 @@ document.addEventListener('click',e=>{
   case 'fullscr':goFull();break;
   case 'rpause':if(scene==='roam')togglePause();break;
   case 'rmic':VC.muted=!VC.muted;AU.play('click',{vol:.4,rate:VC.muted?.7:1.2});break;
-  case 'quitgame':try{window.close()}catch(e){}break;
+  case 'quitgame':try{if(window.AndroidApp)AndroidApp.quit();else window.close()}catch(e){}break;
   case 'stab':sTab=b.dataset.t;sRender();break;
   case 'sseg':{const k=b.dataset.k,v=b.dataset.v;SET[k]=isNaN(+v)?v:+v;sApply(k);sSave();sRender();break}
   case 'sback':closeSet();break;
@@ -2038,6 +2038,11 @@ addEventListener('pointerup',e=>{if(rTouchLook&&e.pointerId===rTouchLook.id)rTou
  st.addEventListener('pointermove',e=>{if(e.pointerId===sid)mv(e)});
  const end=e=>{if(e.pointerId!==sid)return;sid=null;kn.style.transform='';if(G&&G.roam)G.stick=null};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
  const rb=$('#rRunB');rb.addEventListener('pointerdown',()=>{if(G&&G.roam)G.runBtn=true});const re=()=>{if(G&&G.roam)G.runBtn=false};rb.addEventListener('pointerup',re);rb.addEventListener('pointerleave',re);rb.addEventListener('pointercancel',re)}
+window.__back=()=>{if(!$('#settings').classList.contains('hid')){closeSet();return true}
+ if((scene==='game'||scene==='roam')&&G&&!G.over){togglePause();return true}
+ if(scene==='title'||scene==='boot')return false;
+ const b=[...document.querySelectorAll('[data-a=menu],[data-a=mpleave],[data-a=sback]')].find(x=>x.offsetParent);if(b){b.click();return true}return false};
+window.__bg=h=>{try{if(AU.c){if(h)AU.c.suspend();else AU.c.resume()}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene==='game'||scene==='roam')&&!paused&&!(G&&G.mp))togglePause(true)});
 let mpLast=0;setInterval(()=>{if(!G||!G.mp||scene!=='roam'||G.over)return;const now=performance.now(),gap=(now-mpLast)/1000;if(gap<.25)return;mpLast=now;let left=Math.min(gap,2);while(left>0&&G&&G.mp&&!G.over){const d=Math.min(.05,left);roamUpdate(d);left-=d}},100);
 $('#sgrid').addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;const k=e.target.dataset.k;SET[k]=e.target.value;sSave();if(k==='micId')VC.restart();else sApply(k)});
@@ -2072,7 +2077,7 @@ async function sFillDevs(){const sels=[...document.querySelectorAll('.sdev')];if
   const canOut=kind!=='audiooutput'||(window.AudioContext&&'setSinkId' in AudioContext.prototype);
   sel.innerHTML='<option value="">Default</option>'+ds.map((d,i)=>`<option value="${mpEsc(d.deviceId)}">${mpEsc(d.label||(kind==='audioinput'?'Microphone ':'Speakers ')+(i+1))}</option>`).join('');
   sel.value=ds.some(d=>d.deviceId===SET[k])?SET[k]:'';sel.disabled=!canOut;
-  note.innerHTML=!canOut?'This browser can only use your computer\'s default speakers (Chrome and Edge can switch here).':ds.length&&!ds.some(d=>d.label)?'<button class="mpb" data-a="vcperm" style="font-size:20px">Show device names</button>':''}}
+  note.innerHTML=kind==='audiooutput'&&IS_TOUCH&&(!canOut||!ds.length)?'Your phone or tablet switches by itself when you plug in or connect headphones.':!canOut?'This browser can only use your computer\'s default speakers (Chrome and Edge can switch here).':ds.length&&!ds.some(d=>d.label)?'<button class="mpb" data-a="vcperm" style="font-size:20px">Show device names</button>':''}}
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('#settings').classList.contains('hid'))sFillDevs()});
 function sApply(k){if(k==='outId'){AU.setOut(SET.outId);return}if(k==='micId'){if(VC.stream)VC.restart();return}
  if(['master','music','amb','sfx','vo','chat'].includes(k)){AU.init();if(k==='master')AU.setVol(SET.master/100);else AU.setBus(k,SET[k]/100);return}
@@ -2089,7 +2094,7 @@ function gfxShadows(){if(!GL.R)return;const on=!!SET.shadow,sz={low:512,med:1024
  const scs=new Set([typeof OFF!=='undefined'&&OFF&&OFF.sc,RM&&RM.sc,...Object.values(CAMS).map(C=>C&&C.sc)].filter(Boolean));
  for(const sc of scs)sc.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true})}
 function gfxAll(){setPR();gfxShadows();sApply('bri');sApply('fov');sApply('grain');sApply('fps')}
-function goFull(){const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||document.fullscreenElement||document.webkitFullscreenElement)return;
+function goFull(){if(window.AndroidApp)return;const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||document.fullscreenElement||document.webkitFullscreenElement)return;
  try{const p=rq.call(d,{navigationUI:'hide'});const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(e){}}
 const TT=s=>!IS_TOUCH||!s?s:s.replace('[SPACE] put the monitor down · click the map or press 1-9, 0, - to switch cameras','CAM: put the monitor down · tap the map to switch cameras').replace('[SPACE] cameras','Tap CAM for the cameras').replace('[E] ','USE: ');
 function openSet(){sTab='g';$('#settings').classList.remove('hid');if(paused)$('#pause').classList.add('hid');sRender()}
@@ -2103,8 +2108,8 @@ async function boot(){
  prog(.08);
  try{GL.R=new T3.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'})}catch(e){$('#ldTxt').textContent='Your browser could not start WebGL, so the pizzeria cannot load. Try Chrome, Edge, Firefox or Safari.';return}
  const R=GL.R;R.outputColorSpace=T3.SRGBColorSpace;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.25*EXP();R.shadowMap.enabled=!!SET.shadow;R.shadowMap.type=T3.PCFSoftShadowMap;GL.view='3d';setPR();
- if(window.__EXE)$('#mquit').classList.remove('hid');
- if(IS_TOUCH&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('#mfull').classList.remove('hid');
+ if(window.__EXE||window.AndroidApp)$('#mquit').classList.remove('hid');
+ if(IS_TOUCH&&!window.AndroidApp&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('#mfull').classList.remove('hid');
  if(IS_TOUCH){$('#hint').textContent='tap the wall buttons · drag to look around · tap ▲▲▲ for the cameras';document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()})}
  buildTex();prog(.2);buildMats();realism();buildOffice();buildRooms();gfxAll();prog(.32);
  await buildStandees();prog(.42);
