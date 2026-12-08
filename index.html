@@ -328,6 +328,7 @@ h1{margin:0 0 30px;font:700 84px/.98 'Oswald',Impact,sans-serif;letter-spacing:3
 .sgrid{display:grid;grid-template-columns:310px 1fr;gap:4px 22px;align-items:center;font-size:28px;height:468px;align-content:start;overflow:auto}
 .sgrid>label{color:var(--ink)}.sgrid .r{display:flex;align-items:center;gap:14px}.sgrid input[type=range]{width:420px;accent-color:var(--mus)}.sgrid output{min-width:80px;color:var(--mus)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font-size:24px;padding:1px 14px;border:2px solid #555;color:var(--dim)}.seg button.on{border-color:var(--mus);color:var(--mus);background:rgba(243,195,74,.1)}
+.sgrid select{font:24px VT323,monospace;background:#111;color:var(--ink);border:2px solid #555;max-width:540px;padding:2px 6px}.sgrid select:disabled{opacity:.5}
 .shint{grid-column:1/3;font-size:21px;color:var(--dim);margin:-4px 0 6px;line-height:1.15}#vcMeter{width:200px;height:14px;border:2px solid #555;position:relative}#vcMeter i{position:absolute;left:0;top:0;bottom:0;background:#5fe07a;width:0}#vcMeter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--mus)}
 #fps{position:absolute;right:12px;top:8px;z-index:40;font:24px VT323,monospace;color:#9cff9c;text-shadow:0 1px 0 #000;pointer-events:none}
 #vcHud{position:absolute;left:24px;bottom:118px;font-size:24px;color:var(--dim);text-shadow:0 2px 0 #000}#vcHud.on{color:#5fe07a}</style>
@@ -376,19 +377,20 @@ const LOOP={rain:[.12,17.12],rainin:[.12,12.62],chase:[.12,6.52],static:[.12,6.1
 const SFX=['door','dooropen','bang','step1','step2','step3','run','click','err','menu','camup','camsw','static','buzz','fan','amb','line','drone','musicbox','creak1','creak2','laugh','sting','pots1','pots2','ring','pickup','powerdown','scream','chime','yay','breath','chase','rain','thunder1','thunder2','thunder3'];
 let paused=false;
 /* ---------- settings (saved in this browser) ---------- */
-const SETD={qual:'high',shadow:1,bri:100,fov:72,bob:1,grain:0,fps:0,master:70,music:100,amb:100,sfx:100,vo:100,chat:100,sens:100,inv:0,vc:'open',vth:60,vcv:2,sv:3};
+const SETD={qual:'high',shadow:1,bri:100,fov:72,bob:1,grain:1,fps:0,master:70,music:100,amb:100,sfx:100,vo:100,chat:100,sens:100,inv:0,vc:'open',vth:60,vcv:2,sv:4,micId:'',outId:''};
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);
-const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('fnag-set1')||'{}')||{}}catch(e){}const r=Object.assign({},SETD,o);if(o.vcv!==2){r.vc='open';if(o.vth==null||o.vth===35)r.vth=60;r.vcv=2}if((o.sv|0)<3){r.grain=0;r.sv=3}if(IS_TOUCH){if(o.qual==null)r.qual='low';if(o.shadow==null)r.shadow=0}try{const v=localStorage.getItem('fnag-vol2');if(o.master==null&&v!=null)r.master=+v}catch(e){}return r})();
+const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('fnag-set1')||'{}')||{}}catch(e){}const r=Object.assign({},SETD,o);if(o.vcv!==2){r.vc='open';if(o.vth==null||o.vth===35)r.vth=60;r.vcv=2}if((o.sv|0)<4){r.grain=1;r.sv=4}if(IS_TOUCH){if(o.qual==null)r.qual='low';if(o.shadow==null)r.shadow=0}try{const v=localStorage.getItem('fnag-vol2');if(o.master==null&&v!=null)r.master=+v}catch(e){}return r})();
 const QF={low:.55,med:.78,high:1,ultra:1.3},EXP=()=>SET.bri/100;
 const AUCAT={drone:'music',musicbox:'music',chase:'music',fan:'amb',amb:'amb',buzz:'amb',static:'amb',line:'amb',rain:'amb',rainin:'amb',thunder1:'amb',thunder2:'amb',thunder3:'amb'};
 const VOV=1.55,PT={scream:.75},LT={chase:.5,fan:.28,amb:.5,buzz:.45,drone:.55};
 const AU={c:null,m:null,B:{},L:{},bus:{},vol:SET.master/100,
- make(){if(this.c)return;try{this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=this.c.createGain();this.m.gain.value=this.vol;this.m.connect(this.c.destination);for(const k of ['music','amb','sfx','vo','chat']){const g=this.c.createGain();g.gain.value=SET[k]/100;g.connect(this.m);this.bus[k]=g}}catch(e){this.c=null}},
+ make(){if(this.c)return;try{this.c=new(window.AudioContext||window.webkitAudioContext)();this.m=this.c.createGain();this.m.gain.value=this.vol;this.m.connect(this.c.destination);for(const k of ['music','amb','sfx','vo','chat']){const g=this.c.createGain();g.gain.value=SET[k]/100;g.connect(this.m);this.bus[k]=g}if(SET.outId)this.setOut(SET.outId)}catch(e){this.c=null}},
  out(n){return this.bus[n.startsWith('vo:')?'vo':AUCAT[n]||'sfx']||this.m},
  setBus(k,v){if(this.bus[k])this.bus[k].gain.setTargetAtTime(v,this.c.currentTime,.03)},
  init(){this.make();if(this.c&&this.c.state==='suspended'&&!paused)this.c.resume().catch(()=>{})},
  async load(prog){this.make();if(!this.c){prog(1);return}let done=0;await Promise.all(SFX.map(async n=>{try{const r=await fetch('sfx/'+n+'.mp3');const ab=await r.arrayBuffer();this.B[n]=await new Promise((res,rej)=>this.c.decodeAudioData(ab,res,rej))}catch(e){}prog(++done/SFX.length)}))},
  setVol(v){this.vol=v;if(this.m)this.m.gain.value=v},
+ setOut(id){if(this.c&&this.c.setSinkId)this.c.setSinkId(id||'').catch(()=>{if(id)this.c.setSinkId('').catch(()=>{})})},
  play(n,o={}){if(!this.c||!this.B[n])return null;const c=this.c,s=c.createBufferSource();s.buffer=this.B[n];if(o.rate)s.playbackRate.value=o.rate;let node=s;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;node.connect(f);node=f}const g=c.createGain();g.gain.value=(o.vol==null?1:o.vol)*(PT[n]||.6);node.connect(g);node=g;if(o.pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=o.pan;node.connect(p);node=p}node.connect(this.out(n));s.start(c.currentTime+(o.delay||0));return s},
  loop(n,on,vol=1,o={}){if(!this.c||!this.B[n])return;const c=this.c,L=this.L[n];vol*=(LT[n]||.6);
   if(on){if(L){L.g.gain.setTargetAtTime(vol,c.currentTime,.1);return}const s=c.createBufferSource();s.buffer=this.B[n];s.loop=true;const lp=LOOP[n];if(lp){s.loopStart=lp[0];s.loopEnd=lp[1]}let node=s;if(o.lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;node.connect(f);node=f}const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.setTargetAtTime(vol,c.currentTime,o.fade||.08);node.connect(g);g.connect(this.out(n));s.start(0,lp?lp[0]:0);this.L[n]={s,g}}
@@ -1808,7 +1810,8 @@ const VC={muted:false,denied:false,stream:null,src:null,proc:null,enc:null,codec
  async start(){if(this.stream)return true;if(this.busy)return false;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){this.err='This page cannot use a microphone.';return false}
   AU.init();if(!AU.c)return false;this.busy=true;this.err='';
-  try{this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1}})}
+  const ac={echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1};
+  try{try{this.stream=await navigator.mediaDevices.getUserMedia({audio:SET.micId?{...ac,deviceId:{exact:SET.micId}}:ac})}catch(e1){if(!SET.micId||e1.name==='NotAllowedError'||e1.name==='SecurityError')throw e1;this.stream=await navigator.mediaDevices.getUserMedia({audio:ac})}}
   catch(e){this.busy=false;this.denied=true;this.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone blocked. Allow it for this page (or open the game in its own window).':'No microphone found.';if(scene==='roam')rMsg(this.err,3);return false}
   const c=AU.c;this.src=c.createMediaStreamSource(this.stream);this.proc=c.createScriptProcessor(2048,1,1);const z=c.createGain();z.gain.value=0;this.src.connect(this.proc);this.proc.connect(z);z.connect(c.destination);
   this.proc.onaudioprocess=e=>this.cap(e.inputBuffer.getChannelData(0));
@@ -1819,6 +1822,7 @@ const VC={muted:false,denied:false,stream:null,src:null,proc:null,enc:null,codec
    if((await AudioEncoder.isConfigSupported(cfg)).supported&&(await AudioDecoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:1})).supported){
     this.enc=new AudioEncoder({output:ch=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);this.fr.push(b)},error:()=>{this.enc=null;this.codec='a';this.rs=mkRS(sr,12000)}});
     this.enc.configure(cfg);this.codec='o';this.rs=mkRS(sr,48000)}}catch(e){this.enc=null;this.codec='a'}}},
+ restart(){const was=!!this.stream||this.testing;this.stop();this.denied=false;this.err='';if(was||(SET.vc==='open'&&this.can()))this.start().then(()=>sFillDevs())},
  stop(){try{if(this.stream)for(const t of this.stream.getTracks())t.stop()}catch(e){}try{this.proc&&this.proc.disconnect();this.src&&this.src.disconnect()}catch(e){}try{this.enc&&this.enc.state!=='closed'&&this.enc.close()}catch(e){}
   this.stream=this.src=this.proc=this.enc=null;this.talk=false;this.fr=[];this.pcm=[]},
  reset(){this.stop();this.muted=false;for(const id in this.spk){const k=this.spk[id];try{k.dec&&k.dec.state!=='closed'&&k.dec.close();k.out.disconnect()}catch(e){}}this.spk={}},
@@ -1939,6 +1943,7 @@ document.addEventListener('click',e=>{
   case 'sback':closeSet();break;
   case 'sreset':for(const r of SSPEC[sTab])if(r[0][0]!=='_'){SET[r[0]]=SETD[r[0]];sApply(r[0])}sSave();sRender();break;
   case 'vctest':VC.testing=true;AU.init();VC.start();break;
+  case 'vcperm':AU.init();VC.testing=true;VC.start().then(()=>sFillDevs());break;
   case 'new':SV.night=1;persist();scene='ad';show('ad');break;
   case 'hired':startNight(1);break;
   case 'cont':startNight(SV.night);break;
@@ -2035,7 +2040,8 @@ addEventListener('pointerup',e=>{if(rTouchLook&&e.pointerId===rTouchLook.id)rTou
  const rb=$('#rRunB');rb.addEventListener('pointerdown',()=>{if(G&&G.roam)G.runBtn=true});const re=()=>{if(G&&G.roam)G.runBtn=false};rb.addEventListener('pointerup',re);rb.addEventListener('pointerleave',re);rb.addEventListener('pointercancel',re)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene==='game'||scene==='roam')&&!paused&&!(G&&G.mp))togglePause(true)});
 let mpLast=0;setInterval(()=>{if(!G||!G.mp||scene!=='roam'||G.over)return;const now=performance.now(),gap=(now-mpLast)/1000;if(gap<.25)return;mpLast=now;let left=Math.min(gap,2);while(left>0&&G&&G.mp&&!G.over){const d=Math.min(.05,left);roamUpdate(d);left-=d}},100);
-$('#sgrid').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;SET[k]=+e.target.value;const r=SSPEC[sTab].find(q=>q[0]===k);e.target.nextElementSibling.textContent=SET[k]+(r&&r[5]||'');sApply(k);sSave()});
+$('#sgrid').addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;const k=e.target.dataset.k;SET[k]=e.target.value;sSave();if(k==='micId')VC.restart();else sApply(k)});
+$('#sgrid').addEventListener('input',e=>{if(e.target.tagName==='SELECT')return;const k=e.target.dataset&&e.target.dataset.k;if(!k)return;SET[k]=+e.target.value;const r=SSPEC[sTab].find(q=>q[0]===k);e.target.nextElementSibling.textContent=SET[k]+(r&&r[5]||'');sApply(k);sSave()});
 
 
 /* ---------- settings screen ---------- */
@@ -2044,21 +2050,31 @@ const SSPEC={
   ['shadow','Shadows','seg',[[0,'Off'],[1,'On']],'Turning shadows off helps slower computers a lot.'],
   ['bri','Brightness','range',50,170,'%'],['fov','Field of view','range',60,100,'°','How wide you can see in Free Roam.'],
   ['bob','Head bob','seg',[[0,'Off'],[1,'On']]],['grain','Film grain','seg',[[0,'Off'],[1,'On']]],['fps','FPS counter','seg',[[0,'Off'],[1,'On']]]],
- a:[['master','Master volume','range',0,100,'%'],['music','Music','range',0,100,'%','The drone, the music box and the chase music.'],['amb','Ambience','range',0,100,'%','Rain, thunder, fans, static and the door-light buzz.'],
+ a:[['outId','Speakers / headphones','dev','audiooutput','Where all the game sound goes, voice chat included.'],['master','Master volume','range',0,100,'%'],['music','Music','range',0,100,'%','The drone, the music box and the chase music.'],['amb','Ambience','range',0,100,'%','Rain, thunder, fans, static and the door-light buzz.'],
   ['sfx','Sound effects','range',0,100,'%'],['vo','Phone calls','range',0,100,'%'],['chat','Voice chat','range',0,100,'%','How loud the other players are.']],
  c:[['sens',IS_TOUCH?'Look sensitivity':'Mouse sensitivity','range',20,300,'%'],['inv','Invert mouse Y','seg',[[0,'Off'],[1,'On']]]],
- v:[['vc','Your microphone','seg',[['open','Open mic'],['ptt','Push to talk (hold V)'],['off','Off']],'Open mic sends your voice whenever you talk. Press V in a party to mute or unmute yourself.'],['vth','Open mic sensitivity','range',1,100,'%','Higher picks up quieter voices. The yellow line on the meter is where it starts sending.'],['_m','Mic level','meter']]};
+ v:[['micId','Microphone','dev','audioinput','Which microphone voice chat (and the animatronics) listen to.'],['vc','Your microphone','seg',[['open','Open mic'],['ptt','Push to talk (hold V)'],['off','Off']],'Open mic sends your voice whenever you talk. Press V in a party to mute or unmute yourself.'],['vth','Open mic sensitivity','range',1,100,'%','Higher picks up quieter voices. The yellow line on the meter is where it starts sending.'],['_m','Mic level','meter']]};
 let sTab='g';
 function sSave(){try{localStorage.setItem('fnag-set1',JSON.stringify(SET))}catch(e){}}
 function sRender(){const sp=SSPEC[sTab];
  $('#sgrid').innerHTML=sp.map(r=>{const [k,l,t]=r;let c='',h=null;
   if(t==='seg'){c=`<div class="seg">${r[3].map(([v,n])=>`<button data-a="sseg" data-k="${k}" data-v="${v}" class="${String(SET[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;h=r[4]}
   else if(t==='range'){c=`<div class="r"><input type="range" data-k="${k}" min="${r[3]}" max="${r[4]}" value="${SET[k]}" aria-label="${l}"><output>${SET[k]}${r[5]}</output></div>`;h=r[6]}
+  else if(t==='dev'){c=`<div class="r"><select class="sdev" data-k="${k}" data-kind="${r[3]}" aria-label="${l}"><option value="">Default</option></select><span class="sdn" style="font-size:21px;color:var(--dim)"></span></div>`;h=r[4]}
   else c=`<div class="r"><div id="vcMeter"><i></i><b></b></div><button class="mpb" data-a="vctest" style="font-size:22px">Test microphone</button><span id="vcSt" style="font-size:22px;color:var(--dim)"></span></div>`;
   return `<label>${l}</label>${c}${h?`<div class="shint">${h}</div>`:''}`}).join('')+
   (sTab==='v'?`<div class="shint">Voice chat works in Free Roam. In multiplayer, other players hear you when they are near you, walls muffle you, and players who got caught can only talk to each other. The animatronics can hear you too: the louder you are, the farther away they hear you, so whisper or mute (V) when one is close. In solo Free Roam the mic is only used so the animatronics can hear you, and nothing is sent anywhere. Your voice goes through the same public relay servers as the rest of the multiplayer game, so don't say anything private.</div>`:'');
- for(const b of document.querySelectorAll('.stabs button'))b.classList.toggle('on',b.dataset.t===sTab)}
-function sApply(k){
+ for(const b of document.querySelectorAll('.stabs button'))b.classList.toggle('on',b.dataset.t===sTab);sFillDevs()}
+/* fill the microphone / speaker lists (browsers only show device names once the mic is allowed) */
+async function sFillDevs(){const sels=[...document.querySelectorAll('.sdev')];if(!sels.length)return;
+ let list=[];try{list=await navigator.mediaDevices.enumerateDevices()}catch(e){}
+ for(const sel of sels){const kind=sel.dataset.kind,k=sel.dataset.k,note=sel.nextElementSibling,ds=list.filter(d=>d.kind===kind&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');
+  const canOut=kind!=='audiooutput'||(window.AudioContext&&'setSinkId' in AudioContext.prototype);
+  sel.innerHTML='<option value="">Default</option>'+ds.map((d,i)=>`<option value="${mpEsc(d.deviceId)}">${mpEsc(d.label||(kind==='audioinput'?'Microphone ':'Speakers ')+(i+1))}</option>`).join('');
+  sel.value=ds.some(d=>d.deviceId===SET[k])?SET[k]:'';sel.disabled=!canOut;
+  note.innerHTML=!canOut?'This browser can only use your computer\'s default speakers (Chrome and Edge can switch here).':ds.length&&!ds.some(d=>d.label)?'<button class="mpb" data-a="vcperm" style="font-size:20px">Show device names</button>':''}}
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('#settings').classList.contains('hid'))sFillDevs()});
+function sApply(k){if(k==='outId'){AU.setOut(SET.outId);return}if(k==='micId'){if(VC.stream)VC.restart();return}
  if(['master','music','amb','sfx','vo','chat'].includes(k)){AU.init();if(k==='master')AU.setVol(SET.master/100);else AU.setBus(k,SET[k]/100);return}
  if(k==='qual'){setPR();gfxShadows();return}if(k==='shadow')return gfxShadows();
  if(k==='bri'){if(GL.R)GL.R.toneMappingExposure=1.25*EXP();return}
