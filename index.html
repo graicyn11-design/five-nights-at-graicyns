@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Graicyn's">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="theme-color" content="#000000">
 <title>Five Nights At Graicyn's</title>
 <style>
@@ -128,12 +130,15 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
 #rP{pointer-events:auto;position:absolute;left:18px;top:14px;width:52px;height:52px;border:2px solid var(--ink);font-size:30px;background:rgba(0,0,0,.4)}
 #rMap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:rgba(0,0,0,.88);border:2px solid #555;padding:12px}
 #rMap.on{display:block}
-#stage.rcam #rDot,#stage.rcam #rVig,#stage.rcam #rMap,#stage.rcam #rStick,#stage.rcam #rTouch .rb:not(#rCamB),#stage.rcam #rRun{display:none}
+#stage.rcam #rDot,#stage.rcam #rVig,#stage.rcam #rMap,#stage.rcam #rStick,#stage.rcam #rTouch .rb:not(#rCamB):not(.rbs),#stage.rcam #rRun{display:none}
 #stage.rcam #rAim{top:auto;bottom:24px;font-size:24px;color:var(--ink)}
 #rPl{position:absolute;left:84px;top:16px;font-size:24px;line-height:1.15;color:var(--dim);text-shadow:0 2px 0 #000}
 #rSpec{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:30px;color:#6fc3ff;text-shadow:0 2px 0 #000;white-space:nowrap}
 #rTouch{display:none;position:absolute;inset:0;pointer-events:none}
-@media (pointer:coarse){#rTouch{display:block}#rBat{bottom:auto;top:80px;left:18px}#rPow{bottom:auto;top:112px;left:18px}}
+html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}.sgrid{touch-action:pan-y}
+.rbs{width:78px;height:78px;font-size:22px}
+@media (pointer:coarse){#vcHud{bottom:auto;top:150px;left:18px;font-size:22px}#rTouch{display:block}#rBat{bottom:auto;top:80px;left:18px}#rPow{bottom:auto;top:112px;left:18px}}
 #rStick{pointer-events:auto;position:absolute;left:40px;bottom:40px;width:240px;height:240px;border-radius:50%;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04)}
 #rKnob{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:rgba(255,255,255,.2)}
 .rb{pointer-events:auto;position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);font-size:26px}
@@ -152,7 +157,8 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
   <button class="rb" id="rRunB" style="right:40px;bottom:60px">RUN</button>
   <button class="rb" data-a="rlight" style="right:170px;bottom:150px">LIGHT</button>
   <button class="rb" data-a="rcrouch" style="right:40px;bottom:190px">DUCK</button>
-  <button class="rb" data-a="rmap" style="right:300px;bottom:60px">MAP</button><button class="rb" id="rCamB" data-a="rcams" style="left:300px;bottom:60px">CAM</button><button class="rb" data-a="ruse" style="right:170px;bottom:290px">USE</button></div>
+  <button class="rb" data-a="rmap" style="right:300px;bottom:60px">MAP</button><button class="rb" id="rCamB" data-a="rcams" style="left:300px;bottom:60px">CAM</button><button class="rb" data-a="ruse" style="right:170px;bottom:290px">USE</button>
+  <button class="rb rbs hid" id="rMicB" data-a="rmic" aria-label="Mute microphone" style="right:26px;top:96px">MIC</button></div>
 </div>
 <div id="hall"><img id="hallImg" alt=""><b>IT'S ME</b></div>
 
@@ -188,7 +194,7 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
 <!-- ================= TITLE ================= -->
 <style>
 #title{background:linear-gradient(90deg,rgba(0,0,0,.92) 0,rgba(0,0,0,.7) 34%,rgba(0,0,0,0) 58%)}
-.tm{position:absolute;left:70px;top:44px;width:600px}
+.tm{position:absolute;left:70px;top:30px;width:600px}.tm h1{font-size:68px;margin-bottom:14px}.tm .mi{font-size:35px;padding:0}
 h1{margin:0 0 30px;font:700 84px/.98 'Oswald',Impact,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#f2ead6;text-shadow:4px 4px 0 #6b0d14,0 0 30px #000}
 .tm .mi small{font-size:28px;color:var(--dim);margin-left:12px}
 .vol{display:flex;align-items:center;gap:14px;margin-top:20px;font-size:28px;color:var(--dim)}
@@ -208,6 +214,7 @@ h1{margin:0 0 30px;font:700 84px/.98 'Oswald',Impact,sans-serif;letter-spacing:3
   <button class="mi" data-a="cast">Meet the animatronics</button>
   <button class="mi" data-a="settings">Settings</button>
   <button class="mi hid" data-a="quitgame" id="mquit">Quit game</button>
+  <button class="mi hid" data-a="fullscr" id="mfull">Fullscreen</button>
  </div>
  <div id="tStars"></div>
  <p class="warn">a lobotomized fan game · © Graicyn's Pizza Entertainment</p>
@@ -344,8 +351,8 @@ const stage=$('#stage'),cvs=$('#gl'),T3=window.THREE;
 const IMG={freddy:'img/freddy.png',bonnie:'img/bonnie.jpg',chica:'img/chica.jpg',foxy:'img/foxy.jpg'};
 const NM={freddy:'FREDDY',bonnie:'BONNIE',chica:'CHICA',foxy:'FOXY'};
 const ORD=['freddy','bonnie','chica','foxy'];
-const HOUR=50,RATE=.12,YAW=.74;
-const NIGHTS=[null,{freddy:0,bonnie:3,chica:1,foxy:1},{freddy:0,bonnie:5,chica:4,foxy:3},{freddy:1,bonnie:8,chica:6,foxy:6},{freddy:3,bonnie:10,chica:9,foxy:8},{freddy:5,bonnie:13,chica:12,foxy:11},{freddy:8,bonnie:16,chica:15,foxy:15}];
+const HOUR=42,RATE=.12,YAW=.74;
+const NIGHTS=[null,{freddy:0,bonnie:3,chica:1,foxy:0},{freddy:0,bonnie:5,chica:4,foxy:3},{freddy:1,bonnie:8,chica:6,foxy:6},{freddy:3,bonnie:10,chica:9,foxy:8},{freddy:5,bonnie:13,chica:12,foxy:11},{freddy:8,bonnie:16,chica:15,foxy:15}];
 const INT={freddy:3.02,bonnie:4.97,chica:4.98,foxy:5.01};
 const PATH={bonnie:{'1A':['1B'],'1B':['5','2A'],'5':['1B','2A'],'2A':['3','2B'],'3':['2A','2B'],'2B':['L','L','3']},chica:{'1A':['1B'],'1B':['7','6'],'7':['6','1B'],'6':['7','4A'],'4A':['4B','4B','1B'],'4B':['R','R','4A']},freddy:{'1A':'1B','1B':'7','7':'6','6':'4A','4A':'4B'}};
 const CAMKEYS={'1':'1A','2':'1B','3':'1C','4':'2A','5':'2B','6':'3','7':'4A','8':'4B','9':'5','0':'6','-':'7'};
@@ -370,7 +377,8 @@ const SFX=['door','dooropen','bang','step1','step2','step3','run','click','err',
 let paused=false;
 /* ---------- settings (saved in this browser) ---------- */
 const SETD={qual:'high',shadow:1,bri:100,fov:72,bob:1,grain:0,fps:0,master:70,music:100,amb:100,sfx:100,vo:100,chat:100,sens:100,inv:0,vc:'open',vth:60,vcv:2,sv:3};
-const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('fnag-set1')||'{}')||{}}catch(e){}const r=Object.assign({},SETD,o);if(o.vcv!==2){r.vc='open';if(o.vth==null||o.vth===35)r.vth=60;r.vcv=2}if((o.sv|0)<3){r.grain=0;r.sv=3}try{const v=localStorage.getItem('fnag-vol2');if(o.master==null&&v!=null)r.master=+v}catch(e){}return r})();
+const IS_TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);
+const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('fnag-set1')||'{}')||{}}catch(e){}const r=Object.assign({},SETD,o);if(o.vcv!==2){r.vc='open';if(o.vth==null||o.vth===35)r.vth=60;r.vcv=2}if((o.sv|0)<3){r.grain=0;r.sv=3}if(IS_TOUCH){if(o.qual==null)r.qual='low';if(o.shadow==null)r.shadow=0}try{const v=localStorage.getItem('fnag-vol2');if(o.master==null&&v!=null)r.master=+v}catch(e){}return r})();
 const QF={low:.55,med:.78,high:1,ultra:1.3},EXP=()=>SET.bri/100;
 const AUCAT={drone:'music',musicbox:'music',chase:'music',fan:'amb',amb:'amb',buzz:'amb',static:'amb',line:'amb',rain:'amb',rainin:'amb',thunder1:'amb',thunder2:'amb',thunder3:'amb'};
 const VOV=1.55,PT={scream:.75},LT={chase:.5,fan:.28,amb:.5,buzz:.45,drone:.55};
@@ -800,7 +808,7 @@ function foxArrive(){
  if(G.doorL){AU.play('bang',{vol:1,pan:-.7});G.power=Math.max(0,G.power-(1+5*f.blocks));f.blocks++;f.stage=Math.random()<.5?0:1;f.lock=rnd(2,6)}
  else jumpscare('foxy');
 }
-function bump(h){if(G.night==='C')return;const a=G.ai,up=k=>a[k]=Math.min(20,a[k]+1);if(h===2)up('bonnie');if(h===3||h===4){up('bonnie');up('chica');up('foxy')}}
+function bump(h){if(G.night==='C')return;const a=G.ai,up=k=>a[k]=Math.min(20,a[k]+1);if(h===2)up('bonnie');if(h===3||h===4){up('bonnie');up('chica');if(G.night>=2)up('foxy')}}
 
 /* ---------- power out ---------- */
 function powerOut(){
@@ -856,7 +864,7 @@ function win(){
 /* =================================================================== FREE ROAM */
 /* The pizzeria (FNAF 1 layout) on a 0.2 m grid. World units are metres; the office sits at the origin,
    exactly where the normal game's office is. Cell types: */
-const CS=.2,X0=-19.2,Z0=-46.2,RW=302,RD=262,RCEIL=3,VH=1.1,HOURR=55;
+const CS=.2,X0=-19.2,Z0=-46.2,RW=302,RD=262,RCEIL=3,VH=1.1,HOURR=45;
 const C_F=0,C_S=1,C_T=2,C_V=3,C_O=4,C_X=5,C_DL=6,C_DR=7,C_FD=8,C_OT=9,C_P=10,C_W=11,C_OUT=255;
 const RG=new Uint8Array(RW*RD).fill(C_S);
 const cell=(i,j)=>(i<0||j<0||i>=RW||j>=RD)?C_OUT:RG[j*RW+i];
@@ -1187,7 +1195,7 @@ function buildRoam(){
 }
 
 /* ---------- state ---------- */
-const RLV=n=>{const b=NIGHTS[Math.min(6,n)]||NIGHTS[6];const o={};for(const k of ORD)o[k]=Math.min(20,b[k]+(k==='freddy'?(n>=3?1:0):1)+(n>6?n-6:0));return o};
+const RLV=n=>{const b=NIGHTS[Math.min(6,n)]||NIGHTS[6];const o={};for(const k of ORD)o[k]=Math.min(20,b[k]+(k==='freddy'?(n>=3?1:0):k==='foxy'?(n>=2?1:0):1)+(n>6?n-6:0));return o};
 function rMkAI(n){const node=n==='foxy'?'1C':'1A',s=RSPOT(n,node);return{n,x:s[0],z:s[1],node,tgt:null,st:n==='foxy'?'cove':'route',path:null,pi:0,lsx:0,lsz:0,lost:0,stepT:0,stung:0,face:0,mv:0,rp:0,sm:0,tm:rnd(0,2),wait:0,hunt:0,stage:0,runT:0,lock:0,blocks:0,watched:false,on:false,rest:0,pf:0,vt:false,vs:1}}
 function startRoam(n,mpo){
  AU.init();cleanup();AU.loop('drone',false,0,{fade:.3});clearTimeout(introTo);
@@ -1210,7 +1218,7 @@ function startRoam(n,mpo){
  AU.play('thunder2',{vol:.5});
  introTo=setTimeout(()=>{if(scene!=='intro')return;show(null);scene='roam';rHud(true);AU.loop('rain',true,.85,{fade:1.5});
   if(mpo)return rMsg('Your shift starts at midnight. Walk to the front door.<br><small>The first one inside pulls the whole party in with them.</small>',6);
-  rMsg((n===1?'Your shift starts at midnight. Walk to the front door.<br><small>click to look around · WASD move · SHIFT sprint · F flashlight · C crouch (vents) · E use · SPACE cameras (office) · M map</small>':'Walk to the front door.'),n===1?8:4)},2800);
+  rMsg((n===1?'Your shift starts at midnight. Walk to the front door.<br><small>'+(IS_TOUCH?'left stick to walk · drag anywhere to look · RUN, DUCK, LIGHT, USE, CAM and MAP buttons · II to pause':'click to look around · WASD move · SHIFT sprint · F flashlight · C crouch (vents) · E use · SPACE cameras (office) · M map')+'</small>':'Walk to the front door.'),n===1?8:4)},2800);
 }
 function rEnter(who){G.inside=true;G.fdOpen=false;G.grace=Math.max(20,60-8*(G.night-1));rEnterFX();if(G.mp)mpSay(`${mpEsc(who&&who.name||'Someone')} walked in. The doors locked behind all of you.<br><small>Get to the security office to clock in. The night starts when someone gets there.</small>`,5);else rMsg('The doors locked behind you.<br><small>Get to the security office to clock in. The night starts when you get there.</small>',5)}
 function rEnterFX(){AU.play('door',{vol:.7,lp:2500});setTimeout(()=>AU.play('click',{vol:.8,rate:.7}),350);
@@ -1229,7 +1237,7 @@ function rSnd(name,x,z,base=1,o={}){if(G.mp&&G.mp.host&&!o.loc)G.mp.sq.push([nam
 function rInView(x,z,maxD=26){for(const pl of rPls())if(rInView1(pl,x,z,maxD))return true;return false}
 function rInView1(p,x,z,maxD){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>maxD)return false;if(d<.6)return true;
  return(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/d>Math.cos(.8)&&rLosA(p.x,p.z,x,z)}
-function rSees(a,p,d){if(!G.inside||!p.alive||p.esc||p.gone)return false;let r=(9+G.night*.8)*(p.crouch?.55:1)+(p.light?4:0)+(G.free?3:0);if(d>r)return false;
+function rSees(a,p,d){if(!G.inside||!p.alive||p.esc||p.gone)return false;let r=(7+(+G.night||5)*.6)*(p.crouch?.45:1)+(p.light?3:0)+(G.free?3:0);if(d>r)return false;
  const pv=inVentXY(p.x,p.z),av=inVentXY(a.x,a.z);if(pv!==av&&d>1.5)return false;
  if(d>1.8){const dot=((p.x-a.x)*Math.sin(a.face)+(p.z-a.z)*Math.cos(a.face))/d;if(dot<Math.cos(1.1))return false}
  return(pv||av?rLosV:rLos)(a.x,a.z,p.x,p.z)}
@@ -1245,8 +1253,8 @@ function rFollow(a,speed,dt){
  const [tx_,tz]=a.path[a.pi];if(!walkA(gi(tx_),gj(tz),a.pf)){a.path=null;a.mv=0;return true}
  const dx=tx_-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);
  if(d<.06){a.pi++;if(a.pi>=a.path.length){a.mv=0;return true}return false}
- const inV=inVentXY(a.x,a.z),sp=speed*(inV?.55:1),s=Math.min(d,sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;a.face=Math.atan2(dx,dz);a.mv=sp;
- a.stepT-=dt;if(a.stepT<=0){const fast=speed>3;a.stepT=fast?.28:.56;if(Math.random()<.3)rServo(a.x,a.z,fast);if(inV)rSnd('click',a.x,a.z,1,{rate:rnd(.32,.48),max:18});else rSnd('step'+(1+(Math.random()*3|0)),a.x,a.z,fast?1:.85,{rate:rnd(.64,.8),max:fast?24:17})}
+ const inV=inVentXY(a.x,a.z),sp=speed*(inV?.25:1),s=Math.min(d,sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;a.face=Math.atan2(dx,dz);a.mv=sp;
+ a.stepT-=dt;if(a.stepT<=0){const fast=speed>3;a.stepT=fast?.28:.56;if(!inV)rSnd('step'+(1+(Math.random()*3|0)),a.x,a.z,fast?1:.85,{rate:rnd(.64,.8),max:fast?24:17})}
  return false}
 function rCatchAny(a,r=.85){if(!G.inside)return null;for(const pl of rPls())if(Math.hypot(pl.x-a.x,pl.z-a.z)<r&&rLosA(a.x,a.z,pl.x,pl.z))return pl;return null}
 function rSeeAny(a){let best=null,bd=1e9;for(const pl of rPls()){const d=Math.hypot(pl.x-a.x,pl.z-a.z);if(d<bd&&(a.n!=='freddy'||d<14)&&rSees(a,pl,d)){best=pl;bd=d}}return best}
@@ -1279,12 +1287,15 @@ function rAI(a,dt){
  const seen=a.on&&a.st!=='cove'?rSeeAny(a):null,sees=!!seen;
  if(seen){if(a.st!=='chase'||a.tg!==seen.id){if(a.st!=='chase'){a.rp=0}a.st='chase';a.lost=0;rSpotted(a,seen)}a.tg=seen.id;a.lsx=seen.x;a.lsz=seen.z;a.lost=0}
  if(a.st==='chase'){if(!sees)a.lost+=dt;
-  if(a.lost>(a.n==='foxy'?2:4.5)){a.st='search';a.tg=null;a.wait=rnd(5,8);a.path=rPathA(a,a.lsx,a.lsz);a.pi=0}
+  if(a.lost>(a.n==='foxy'?1.4:2.2)){a.st='search';a.tg=null;a.wait=rnd(3,5);a.path=rPathA(a,a.lsx,a.lsz);a.pi=0}
   else{a.rp-=dt;if(a.rp<=0||!a.path){a.rp=.35;a.path=rPathA(a,a.lsx,a.lsz);a.pi=0;
     if(!a.path){const dn=rDoorFor(a);a.st='walk';rGo(a,dn)}}}
   rFollow(a,a.n==='foxy'?S.fox:a.n==='freddy'?S.fred:S.chase,dt)}
  else if(a.st==='search'){const done=rFollow(a,S.walk*1.3,dt);if(done){a.wait-=dt;if(a.wait<=0){a.rest=rnd(10,20);if(a.n==='foxy')rFoxBack(a);else rGo(a,RROOMS[a.node]||a.node==='1A'?a.node:'1B')}else if(Math.random()<dt*.8){a.path=rPathA(a,a.lsx+rnd(-3,3),a.lsz+rnd(-3,3));a.pi=0}}}
  else if(a.st==='walk'){if(rFollow(a,a.n==='freddy'?S.fred:S.walk,dt)){a.node=a.tgt;a.st='route';rCamGlitch(a,a.node)}}
+ /* every so often an active animatronic heads off to a random room somewhere in the building */
+ if(a.n!=='foxy'&&a.st==='route'&&G.lv[a.n]>0&&G.clock!==false&&G.t>=(G.grace||0)&&a.rest<=0){const nn=+G.night||5;a.wt=(a.wt==null?rnd(12,30):a.wt)-dt;
+  if(a.wt<=0){a.wt=rnd(16,32)*Math.max(.6,1-(nn-1)*.07);a.on=true;rGo(a,pick(ROOMK.filter(k=>k!==a.node)))}}
  /* poke around the room they are in, instead of standing on one spot */
  if(a.on&&a.st==='route'&&a.n!=='foxy'&&RROOMS[a.node]){a.idle=(a.idle==null?rnd(4,10):a.idle)-dt;if(a.idle<=0){a.idle=rnd(6,15);if(Math.random()<.6){const q=rRandIn(a.node);if(q){a.tgt=a.node;a.vt=false;a.path=rPathA(a,q[0],q[1],'route');a.pi=0;if(a.path)a.st='walk'}}}}
  if(a.n==='chica'&&a.node==='6'&&a.st==='route'&&Math.random()<dt*.45){if(G.camVis&&G.cam==='6')AU.play(pick(['pots1','pots2']),{vol:.9,rate:rnd(.9,1.1)});else rSnd(pick(['pots1','pots2']),a.x,a.z,.85,{max:22})}
@@ -1304,7 +1315,7 @@ function rFoxNext(a){if(a.prowl>0){a.prowl--;rGo(a,pick(ROOMK.filter(k=>k!=='1C'
    normal talking carries about 5 m, shouting up to 8 m, and through a wall only if they're right on the other side */
 function rHearVoice(q,lv){if(lv<.04){q._vacc=Math.max(0,(q._vacc||0)-.4);return}q._vacc=Math.min(3,(q._vacc||0)+.4);if(q._vacc<1.2)return;
  const R0=Math.min(8,3.5+lv*25);
- for(const n in G.ai){const a=G.ai[n];if(a.st==='chase'||a.st==='cove'||a.st==='run'||a.st==='bang'||(G.pout&&n==='freddy'))continue;if(!a.on&&G.t<(G.grace||0))continue;
+ for(const n in G.ai){const a=G.ai[n];if(a.st==='chase'||a.st==='cove'||a.st==='run'||a.st==='bang'||(G.pout&&n==='freddy'))continue;if(!(G.lv[n]>0)||(!a.on&&G.t<(G.grace||0)))continue;
   const d=Math.hypot(a.x-q.x,a.z-q.z);if(d>R0||(d>R0*.35&&!rLosA(a.x,a.z,q.x,q.z)))continue;
   if(a.st==='search'&&Math.hypot(a.lsx-q.x,a.lsz-q.z)<1.5)continue;
   a.on=true;a.rest=0;a.st='search';a.wait=rnd(4,7);a.lsx=q.x;a.lsz=q.z;a.path=rPathA(a,q.x,q.z);a.pi=0}}
@@ -1329,7 +1340,7 @@ function roamUpdate(dt){
  const p=G.p,k=G.keys,host=!G.mp||G.mp.host,live=p.alive&&!p.esc;
  p.cams=G.cams;p.cv=G.camVis;p.cam=G.cam;
  if(G.mp)mpLerp(dt);
- if(host&&G.clock&&!G.brk){G.t+=dt;const h=Math.min(6,Math.floor(G.t/HOURR));if(h!==G.hour){G.hour=h;if(h===6)rSixAM();if(h===2)G.lv.bonnie++;if(h===3||h===4){G.lv.bonnie++;G.lv.chica++;G.lv.foxy++}}}
+ if(host&&G.clock&&!G.brk){G.t+=dt;const h=Math.min(6,Math.floor(G.t/HOURR));if(h!==G.hour){G.hour=h;if(h===6)rSixAM();if(h===2)G.lv.bonnie++;if(h===3||h===4){G.lv.bonnie++;G.lv.chica++;if(G.night>=2)G.lv.foxy++}}}
  if(G.cams){if(!G.camVis){G.flipT-=dt;if(G.flipT<=0){G.camVis=true;$('#cams').classList.add('up');AU.loop('static',true,.16);rCamUI();G.glitch=Math.max(G.glitch,.25)}}if(!inOffice(p.x,p.z)||G.pout||G.brk)rCamsDown(true)}
  if(G.glitch>0)G.glitch-=dt;if(G.last.gl!==(G.glitch>0)){G.last.gl=G.glitch>0;$('#cams').classList.toggle('glitch',G.last.gl)}
  let mx=(k.d?1:0)-(k.a?1:0)+(G.stick?G.stick.x:0),mz=(k.s?1:0)-(k.w?1:0)+(G.stick?G.stick.y:0);if(G.cams||!live||paused)mx=mz=0;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
@@ -1405,7 +1416,7 @@ function rHud(f){const p=G.p,L=G.last,h=G.clock?(G.hour===0?12:G.hour)+' AM'+(G.
  const pw=G.clock?`Power ${Math.ceil(G.power)}% · Usage ${'▮'.repeat(1+G.doorL+G.doorR+(G.lightL||G.lightR)+(G.cams?1:0))}`:'';if(f||L.pw!==pw){$('#rPow').textContent=pw;L.pw=pw}
  const s=Math.round(p.stam);if(f||L.s!==s){$('#rRunI').style.width=s+'%';L.s=s}
  if(f||L.t!==p.tired){$('#rRun').classList.toggle('tired',p.tired);L.t=p.tired}
- const am=!G.p.alive||G.p.esc?'':G.cams?'[SPACE] put the monitor down · click the map or press 1-9, 0, - to switch cameras':G.aim?G.aim.act==='brk'?(G.brk?'[E] Flip the breaker back on':'The breaker is on'):`[E] ${G.aim.act==='door'?(G['door'+G.aim.s]?'Open':'Close')+' door':'Door light '+(G['light'+G.aim.s]?'off':'on')}`:(G.inside&&!G.pout&&!G.brk&&inOffice(p.x,p.z))?'[SPACE] cameras':'';if(f||L.am!==am){$('#rAim').textContent=am;L.am=am}
+ const am=!G.p.alive||G.p.esc?'':G.cams?'[SPACE] put the monitor down · click the map or press 1-9, 0, - to switch cameras':G.aim?G.aim.act==='brk'?(G.brk?'[E] Flip the breaker back on':'The breaker is on'):`[E] ${G.aim.act==='door'?(G['door'+G.aim.s]?'Open':'Close')+' door':'Door light '+(G['light'+G.aim.s]?'off':'on')}`:(G.inside&&!G.pout&&!G.brk&&inOffice(p.x,p.z))?'[SPACE] cameras':'';if(f||L.am!==am){$('#rAim').textContent=TT(am);L.am=am}
  const v=Math.round(G.danger*20)/20;if(f||L.v!==v){$('#rVig').style.opacity=0;L.v=v}
  if(G.mp){const pl=Object.values(G.pl).sort((a,b)=>a.id-b.id).map(q=>`${mpEsc(q.name)}${q.id===G.me?' (you)':''}${(q.id===G.me?VC.talk:VC.speaking(q.id))?' ◂))':''}${q.gone?' · left':q.esc?' · out':!q.alive?' · caught':''}`).join('<br>');if(f||L.pl!==pl){$('#rPl').innerHTML=pl;L.pl=pl}
   const sp=G.spec!=null&&G.pl[G.spec]?`WATCHING ${mpEsc(G.pl[G.spec].name)} · click or SPACE to switch`:(!G.p.alive||G.p.esc)?'Waiting for the others…':'';if(f||L.sp!==sp){$('#rSpec').innerHTML=sp;L.sp=sp}}
@@ -1850,8 +1861,9 @@ const VC={muted:false,denied:false,stream:null,src:null,proc:null,enc:null,codec
    k.g.gain.setTargetAtTime(vol,AU.c.currentTime,.05);k.lp.frequency.setTargetAtTime(lp,AU.c.currentTime,.05);
    const pn=k.pn;if(!pos){x=ex;z=ez}if(pn.positionX){pn.positionX.value=x;pn.positionY.value=1.5;pn.positionZ.value=z}else pn.setPosition(x,1.5,z)}
   /* talk indicators */
-  const solo=this.solo(),txt_=(!NET.code&&!solo)||SET.vc==='off'?'':this.err?'MIC: '+this.err:SET.vc==='open'&&this.muted?'MIC MUTED · V to unmute':this.talk?(solo?'● TALKING · they can hear you':'● TALKING'):SET.vc==='ptt'?'Hold V to talk':this.stream?(solo?'Mic on · they can hear you · V to mute':'Open mic · V to mute'):'Starting the mic…';
-  if(inG||solo){const h=$('#vcHud');if(h.textContent!==txt_){h.textContent=txt_;h.classList.toggle('on',this.talk)}}
+  const solo=this.solo(),txt_=(!NET.code&&!solo)||SET.vc==='off'||(solo&&this.err)?'':this.err?'MIC: '+this.err:SET.vc==='open'&&this.muted?'MIC MUTED · V to unmute':this.talk?(solo?'● TALKING · they can hear you':'● TALKING'):SET.vc==='ptt'?'Hold V to talk':this.stream?(solo?'Mic on · they can hear you · V to mute':'Open mic · V to mute'):'Starting the mic…';
+  if(inG||solo){const h=$('#vcHud'),t3=IS_TOUCH?txt_.replace('V to unmute','tap MIC to unmute').replace('V to mute','tap MIC to mute'):txt_;if(h.textContent!==t3){h.textContent=t3;h.classList.toggle('on',this.talk)}
+   const mb=$('#rMicB'),showM=SET.vc==='open'&&!!this.stream;mb.classList.toggle('hid',!showM);const ml=this.muted?'MUTED':'MIC';if(mb.textContent!==ml)mb.textContent=ml}
   if(inG){if(RM&&RM.guards)for(const pid in G.pl){const pl=G.pl[pid];if(+pid===G.me||pl.gi==null)continue;const sp=this.speaking(pid);if(sp!==!!pl.spk){pl.spk=sp;mpTag(RM.guards[pl.gi],pl.name+(sp?' ◂))':''))}}}
   else if(scene==='mpm'){const e=$('#vcParty'),t2=NET.code?(SET.vc==='off'?'Voice chat is off (turn it on in Settings).':txt_+(!this.talk&&!this.err&&!this.muted?' · everyone in the party hears you here':'')):'';if(e&&e.textContent!==t2)e.textContent=t2}}
 };
@@ -1913,12 +1925,15 @@ function loop(now){
 /* ---------- input ---------- */
 function togglePause(v){if((scene!=='game'&&scene!=='roam')||!G||G.over)return;paused=v===undefined?!paused:v;$('#pause').classList.toggle('hid',!paused);$('#pauseMp').classList.toggle('hid',!G.mp);if(G.mp)G.keys={};if(AU.c&&!G.mp){paused?AU.c.suspend():AU.c.resume()}if(scene==='roam'){if(paused)rUnlock();else if(!G.cams)rLock()}}
 document.addEventListener('click',e=>{
- if(scene==='boot'&&BOOTED){AU.init();menu();return}
+ if(scene==='boot'&&BOOTED){AU.init();if(IS_TOUCH)goFull();menu();return}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;AU.init();
  if(b.closest('#hud,#cams'))b.blur();
  if(['new','cont','n6','custom','cast','menu','cm','cp','cset','retry','next','quit','roam','rcont','rnew','mp','mpcreate','mpjoin','mpstart','mpleave','mpparty','mpcont'].includes(a))AU.play('menu',{vol:.6});
  switch(a){
   case 'settings':openSet();break;
+  case 'fullscr':goFull();break;
+  case 'rpause':if(scene==='roam')togglePause();break;
+  case 'rmic':VC.muted=!VC.muted;AU.play('click',{vol:.4,rate:VC.muted?.7:1.2});break;
   case 'quitgame':try{window.close()}catch(e){}break;
   case 'stab':sTab=b.dataset.t;sRender();break;
   case 'sseg':{const k=b.dataset.k,v=b.dataset.v;SET[k]=isNaN(+v)?v:+v;sApply(k);sSave();sRender();break}
@@ -2032,7 +2047,7 @@ const SSPEC={
   ['bob','Head bob','seg',[[0,'Off'],[1,'On']]],['grain','Film grain','seg',[[0,'Off'],[1,'On']]],['fps','FPS counter','seg',[[0,'Off'],[1,'On']]]],
  a:[['master','Master volume','range',0,100,'%'],['music','Music','range',0,100,'%','The drone, the music box and the chase music.'],['amb','Ambience','range',0,100,'%','Rain, thunder, fans, static and the door-light buzz.'],
   ['sfx','Sound effects','range',0,100,'%'],['vo','Phone calls','range',0,100,'%'],['chat','Voice chat','range',0,100,'%','How loud the other players are.']],
- c:[['sens','Mouse sensitivity','range',20,300,'%'],['inv','Invert mouse Y','seg',[[0,'Off'],[1,'On']]]],
+ c:[['sens',IS_TOUCH?'Look sensitivity':'Mouse sensitivity','range',20,300,'%'],['inv','Invert mouse Y','seg',[[0,'Off'],[1,'On']]]],
  v:[['vc','Your microphone','seg',[['open','Open mic'],['ptt','Push to talk (hold V)'],['off','Off']],'Open mic sends your voice whenever you talk. Press V in a party to mute or unmute yourself.'],['vth','Open mic sensitivity','range',1,100,'%','Higher picks up quieter voices. The yellow line on the meter is where it starts sending.'],['_m','Mic level','meter']]};
 let sTab='g';
 function sSave(){try{localStorage.setItem('fnag-set1',JSON.stringify(SET))}catch(e){}}
@@ -2059,6 +2074,9 @@ function gfxShadows(){if(!GL.R)return;const on=!!SET.shadow,sz={low:512,med:1024
  const scs=new Set([typeof OFF!=='undefined'&&OFF&&OFF.sc,RM&&RM.sc,...Object.values(CAMS).map(C=>C&&C.sc)].filter(Boolean));
  for(const sc of scs)sc.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true})}
 function gfxAll(){setPR();gfxShadows();sApply('bri');sApply('fov');sApply('grain');sApply('fps')}
+function goFull(){const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(!rq||document.fullscreenElement||document.webkitFullscreenElement)return;
+ try{const p=rq.call(d,{navigationUI:'hide'});const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};if(p&&p.then)p.then(lock).catch(()=>{});else lock()}catch(e){}}
+const TT=s=>!IS_TOUCH||!s?s:s.replace('[SPACE] put the monitor down · click the map or press 1-9, 0, - to switch cameras','CAM: put the monitor down · tap the map to switch cameras').replace('[SPACE] cameras','Tap CAM for the cameras').replace('[E] ','USE: ');
 function openSet(){sTab='g';$('#settings').classList.remove('hid');if(paused)$('#pause').classList.add('hid');sRender()}
 function closeSet(){$('#settings').classList.add('hid');VC.testing=false;if(paused&&G&&!G.over)$('#pause').classList.remove('hid');sSave()}
 
@@ -2071,6 +2089,8 @@ async function boot(){
  try{GL.R=new T3.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'})}catch(e){$('#ldTxt').textContent='Your browser could not start WebGL, so the pizzeria cannot load. Try Chrome, Edge, Firefox or Safari.';return}
  const R=GL.R;R.outputColorSpace=T3.SRGBColorSpace;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.25*EXP();R.shadowMap.enabled=!!SET.shadow;R.shadowMap.type=T3.PCFSoftShadowMap;GL.view='3d';setPR();
  if(window.__EXE)$('#mquit').classList.remove('hid');
+ if(IS_TOUCH&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('#mfull').classList.remove('hid');
+ if(IS_TOUCH){$('#hint').textContent='tap the wall buttons · drag to look around · tap ▲▲▲ for the cameras';document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()})}
  buildTex();prog(.2);buildMats();realism();buildOffice();buildRooms();gfxAll();prog(.32);
  await buildStandees();prog(.42);
  await AU.load(v=>prog(.42+v*.45));AU.loadVO();
